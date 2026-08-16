@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TMFX - Fixed Manual</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:10px;background:#0a1220;color:#fff;font-family:Arial}
+.box{background:#111d33;border:1px solid #1e3a5f;border-radius:14px;padding:14px;margin:12px 0}
+h3{color:#ffd700;margin:0 0 10px;font-size:14px}
+input{width:31%;padding:10px;margin:4px;border-radius:8px;border:1px solid #2a4a7a;background:#0f203f;color:#fff}
+button{padding:10px 16px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;margin:4px}
+#autoBtn{background:#2a4a7a;color:#aaa}#manualBtn{background:#00e676;color:#000}
+.calc{background:#2979ff;color:#fff;width:100%;padding:12px;font-size:15px;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #2a4a7a;padding:7px;text-align:center;font-size:12px}
+.reset{width:100%;background:#1a2f5a;color:#ffd700;border:1px dashed #ffd700;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h3>BOX 1: TRADER ID + PAIR</h3>
+<input id="pairInput" placeholder="EURJPY" style="width:95%">
+<div>Selected: <b id="selPair">EURJPY ✅</b></div>
+<button class="reset" onclick="resetAll()">RESET</button>
+</div>
+
+<div class="box">
+<h3>BOX 2: HLC - AUTO / MANUAL</h3>
+<div style="display:flex;justify-content:space-between">
+<span>DAILY HIGH / LOW / CLOSE - WEEKLY HIGH / LOW / CLOSE</span>
+<div>
+<button id="autoBtn" onclick="setMode('AUTO')">AUTO</button>
+<button id="manualBtn" onclick="setMode('MANUAL')">MANUAL</button>
+</div>
+</div>
+Daily: <input id="dH" placeholder="Daily High"> <input id="dL" placeholder="Daily Low"> <input id="dC" placeholder="Daily Close"><br>
+Weekly: <input id="wH" placeholder="Weekly High"> <input id="wL" placeholder="Weekly Low"> <input id="wC" placeholder="Weekly Close"><br>
+Current: <input id="currPrice" placeholder="Current Price" style="width:95%;border-color:#ffd700">
+<button class="calc" onclick="calcRS()">CALCULATE HLC</button>
+</div>
+
+<div class="box">
+<h3>BOX 3: R/S LEVELS</h3>
+<table>
+<tr><th>LEVEL</th><th>DAILY</th><th>WEEKLY</th></tr>
+<tr><td>R5</td><td id="dR5">-</td><td id="wR5">-</td></tr>
+<tr><td>R4</td><td id="dR4">-</td><td id="wR4">-</td></tr>
+<tr><td>R3</td><td id="dR3">-</td><td id="wR3">-</td></tr>
+<tr><td>R2</td><td id="dR2">-</td><td id="wR2">-</td></tr>
+<tr><td>R1</td><td id="dR1">-</td><td id="wR1">-</td></tr>
+<tr><td>P</td><td id="dP">-</td><td id="wP">-</td></tr>
+<tr><td>S1</td><td id="dS1">-</td><td id="wS1">-</td></tr>
+<tr><td>S2</td><td id="dS2">-</td><td id="wS2">-</td></tr>
+<tr><td>S3</td><td id="dS3">-</td><td id="wS3">-</td></tr>
+<tr><td>S4</td><td id="dS4">-</td><td id="wS4">-</td></tr>
+<tr><td>S5</td><td id="dS5">-</td><td id="wS5">-</td></tr>
+</table>
+</div>
+
+<div class="box">
+<h3>BOX 4: TRADE SETUP</h3>
+SL <input id="slPrice" placeholder="SL"> TP <input id="tpPrice" placeholder="TP">
+</div>
+
+<div class="box">
+<h3>BOX 5: SAFE LOT 95%</h3>
+Balance $/c <input id="balance" placeholder="Balance" type="number" style="width:60%"> 
+<button class="calc" onclick="calcLot()">CALCULATE LOT</button>
+</div>
+
+<div class="box">
+<h3>BOX 6: APPROVAL - LOT - PROFIT - BALANCE</h3>
+<table>
+<tr><td>APPROVAL</td><td id="ap">-</td></tr>
+<tr><td>LOT</td><td id="lt">-</td></tr>
+<tr><td>PROFIT</td><td id="pf">-</td></tr>
+<tr><td>BALANCE</td><td id="bf">-</td></tr>
+</table>
+<button class="reset" onclick="resetAll()">RESET ALL - EMPTY BOXES</button>
+</div>
+
+<script>
+let isManual = false;
+
+function setMode(m){
+  if(m==='AUTO'){
+    isManual=false;
+    document.getElementById('autoBtn').style.background='#2979ff';
+    document.getElementById('autoBtn').style.color='#fff';
+    document.getElementById('manualBtn').style.background='#2a4a7a';
+    document.getElementById('manualBtn').style.color='#aaa';
+    let p=(document.getElementById('pairInput').value||'EURJPY').toUpperCase();
+    document.getElementById('selPair').innerText=p+' ✅';
+    let base=184.31, dr=1.12, wr=0.21;
+    document.getElementById('dH').value=(base+dr).toFixed(5);
+    document.getElementById('dL').value=(base-dr).toFixed(5);
+    document.getElementById('dC').value=base.toFixed(5);
+    document.getElementById('wH').value=(base+wr).toFixed(5);
+    document.getElementById('wL').value=(base-wr).toFixed(5);
+    document.getElementById('wC').value=base.toFixed(5);
+    document.getElementById('currPrice').value=base.toFixed(5);
+  } else {
+    isManual=true;
+    document.getElementById('manualBtn').style.background='#00e676';
+    document.getElementById('manualBtn').style.color='#000';
+    document.getElementById('autoBtn').style.background='#2a4a7a';
+    document.getElementById('autoBtn').style.color='#aaa';
+    // MANUAL FIX - THIS IS THE KEY - EMPTY EVERYTHING
+    document.getElementById('dH').value="";
+    document.getElementById('dL').value="";
+    document.getElementById('dC').value="";
+    document.getElementById('wH').value="";
+    document.getElementById('wL').value="";
+    document.getElementById('wC').value="";
+    document.getElementById('currPrice').value="";
+    document.getElementById('slPrice').value="";
+    document.getElementById('tpPrice').value="";
+    document.getElementById('balance').value="";
+    // clear R/S table
+    let ids=["dR5","dR4","dR3","dR2","dR1","dP","dS1","dS2","dS3","dS4","dS5","wR5","wR4","wR3","wR2","wR1","wP","wS1","wS2","wS3","wS4","wS5","ap","lt","pf","bf"];
+    ids.forEach(id=>{let el=document.getElementById(id); if(el) el.innerText="-";});
+  }
+}
+
+function resetAll(){
+  setMode('MANUAL');
+  document.getElementById('pairInput').value="";
+  document.getElementById('selPair').innerText="NONE";
+}
+
+function calcRS(){
+  let dH=parseFloat(document.getElementById('dH').value), dL=parseFloat(document.getElementById('dL').value), dC=parseFloat(document.getElementById('dC').value);
+  let wH=parseFloat(document.getElementById('wH').value), wL=parseFloat(document.getElementById('wL').value), wC=parseFloat(document.getElementById('wC').value);
+  if(isNaN(dH)||isNaN(dL)||isNaN(dC)){ alert("In MANUAL, enter Daily H L C yourself"); return; }
+  if(isNaN(wH)){ wH=dH; wL=dL; wC=dC; }
+  let f=(C,R)=>{return {R5:(C+R*1.1).toFixed(5),R4:(C+R*0.55).toFixed(5),R3:(C+R*0.275).toFixed(5),R2:(C+R*0.183).toFixed(5),R1:(C+R*0.091).toFixed(5),P:C.toFixed(5),S1:(C-R*0.091).toFixed(5),S2:(C-R*0.183).toFixed(5),S3:(C-R*0.275).toFixed(5),S4:(C-R*0.55).toFixed(5),S5:(C-R*1.1).toFixed(5)}}
+  let d=f(dC,dH-dL), w=f(wC,wH-wL);
+  Object.keys(d).forEach(k=>{document.getElementById('d'+k).innerText=d[k]; document.getElementById('w'+k).innerText=w[k];});
+}
+
+function calcLot(){
+  let b=parseFloat(document.getElementById('balance').value);
+  if(isNaN(b)) return alert("Enter Balance");
+  let c=parseFloat(document.getElementById('currPrice').value)||184.31;
+  let sl=parseFloat(document.getElementById('slPrice').value), tp=parseFloat(document.getElementById('tpPrice').value);
+  let slP=Math.abs(isNaN(sl)?10:c-sl), tpP=Math.abs(isNaN(tp)?20:tp-c);
+  let lot=(b*0.95*0.02/slP*10); if(lot<0.01) lot=0.01;
+  let profit=lot*tpP*100;
+  document.getElementById('ap').innerText=(b*0.95).toFixed(2);
+  document.getElementById('lt').innerText=lot.toFixed(2);
+  document.getElementById('pf').innerText="$"+profit.toFixed(2);
+  document.getElementById('bf').innerText="$"+(b+profit).toFixed(2);
+}
+// Start in MANUAL empty
+setMode('MANUAL');
+</script>
+</body>
+</html>
